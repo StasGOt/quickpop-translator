@@ -1,11 +1,8 @@
-// QuickPop Translator - Universal & Shadow-DOM Ready Content Script (Manifest V3)
-
 (() => {
   let rootContainer = null;
   let lastRightClickedElement = null;
   let cleanupTimer = null;
 
-  // Cached settings in RAM (0ms latency)
   const settings = {
     targetLang: 'uk',
     autoTranslate: false,
@@ -20,7 +17,6 @@
     close: `<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>`
   };
 
-  // Safe settings init
   if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
     chrome.storage.sync.get(settings, (items) => {
       if (items && !chrome.runtime?.lastError) {
@@ -37,7 +33,6 @@
     });
   }
 
-  // Mask sensitive fields
   function isSensitiveElement(el) {
     if (!el || typeof el.getAttribute !== 'function') return false;
     if (el.tagName === 'INPUT') {
@@ -91,7 +86,6 @@
     document.removeEventListener('keydown', onDocumentKeyDown);
   }
 
-  // Right-click target tracker (Shadow DOM compatible)
   document.addEventListener('contextmenu', (event) => {
     const path = event.composedPath ? event.composedPath() : [event.target];
     if (path.some(isSensitiveElement)) {
@@ -170,7 +164,6 @@
     }
   }
 
-  // Universal selection handler
   document.addEventListener('mouseup', (event) => {
     if (event.button === 2) return;
 
@@ -204,7 +197,6 @@
       } catch (e) {}
     }
 
-    // Shadow DOM support
     if (!rect && selection.getComposedRanges) {
       try {
         const shadowRoots = [];
@@ -227,7 +219,6 @@
       } catch (e) {}
     }
 
-    // Mouse coordinates fallback
     if (!rect) {
       rect = {
         left: event.clientX - 15,

@@ -1,5 +1,3 @@
-// QuickPop Translator - Popup Settings Logic
-
 document.addEventListener('DOMContentLoaded', () => {
   const targetLangSelect = document.getElementById('targetLang');
   const autoTranslateCheckbox = document.getElementById('autoTranslate');
@@ -8,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const validLangs = ['uk', 'ru', 'en'];
 
-  // Load saved settings
   chrome.storage.sync.get(
     { targetLang: 'uk', autoTranslate: false, replaceButtonText: false },
     (items) => {

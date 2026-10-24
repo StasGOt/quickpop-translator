@@ -1,5 +1,3 @@
-// QuickPop Translator - Secure Background Service Worker (Manifest V3)
-
 const ALLOWED_LANGS = ['uk', 'ru', 'en'];
 const MAX_TEXT_LENGTH = 4000;
 let lastRequestTime = 0;
@@ -13,9 +11,7 @@ function setupContextMenu() {
       title: '🌐 Translate',
       contexts: ['all']
     }, () => {
-      if (chrome.runtime.lastError) {
-        // no-op
-      }
+      if (chrome.runtime.lastError) {}
     });
   });
 }
@@ -33,13 +29,10 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     chrome.tabs.sendMessage(tab.id, {
       action: 'context-menu-translate',
       selectionText: info.selectionText || null
-    }).catch(() => {
-      // Ignore errors on restricted pages
-    });
+    }).catch(() => {});
   }
 });
 
-// Secure message handler
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'translate') {
     if (typeof request.text !== 'string' || !request.text.trim()) {
@@ -50,7 +43,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     const safeTargetLang = ALLOWED_LANGS.includes(request.targetLang) ? request.targetLang : 'uk';
     const safeText = request.text.trim().slice(0, MAX_TEXT_LENGTH);
 
-    // Rate-limiting defense (minimum 100ms between calls)
     const now = Date.now();
     if (now - lastRequestTime < 100) {
       sendResponse({ success: false, error: 'Too many requests. Please wait a second.' });
@@ -62,7 +54,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       .then((data) => sendResponse({ success: true, data }))
       .catch(() => sendResponse({ success: false, error: 'Could not fetch translation. Check internet connection.' }));
 
-    return true; // Keep message channel open for async response
+    return true;
   }
 });
 
