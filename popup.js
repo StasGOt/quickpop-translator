@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const validLangs = ['uk', 'ru', 'en'];
 
-  // Загрузка сохраненных настроек (по умолчанию 'uk')
+  // Load saved settings
   chrome.storage.sync.get(
     { targetLang: 'uk', autoTranslate: false, replaceButtonText: false },
     (items) => {
@@ -18,14 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   );
 
-  // Функция сохранения
   function saveSettings() {
     const targetLang = targetLangSelect.value;
     const autoTranslate = autoTranslateCheckbox.checked;
     const replaceButtonText = replaceButtonTextCheckbox.checked;
 
     chrome.storage.sync.set({ targetLang, autoTranslate, replaceButtonText }, () => {
-      statusMsg.textContent = '✓ Збережено / Сохранено';
+      statusMsg.textContent = '✓ Settings saved';
       setTimeout(() => {
         statusMsg.textContent = '';
       }, 1500);

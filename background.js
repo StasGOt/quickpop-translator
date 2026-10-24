@@ -10,7 +10,7 @@ function setupContextMenu() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: 'quickpop-context-translate',
-      title: '🌐 Перевести',
+      title: '🌐 Translate',
       contexts: ['all']
     }, () => {
       if (chrome.runtime.lastError) {
@@ -34,36 +34,35 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       action: 'context-menu-translate',
       selectionText: info.selectionText || null
     }).catch(() => {
-      // Игнорируем ошибки отправки на недоступные страницы
+      // Ignore errors on restricted pages
     });
   }
 });
 
-// Безопасная обработка входящих сообщений
+// Secure message handler
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'translate') {
-    // Валидация входных данных
     if (typeof request.text !== 'string' || !request.text.trim()) {
-      sendResponse({ success: false, error: 'Текст для перевода пуст' });
+      sendResponse({ success: false, error: 'Text to translate is empty' });
       return false;
     }
 
     const safeTargetLang = ALLOWED_LANGS.includes(request.targetLang) ? request.targetLang : 'uk';
     const safeText = request.text.trim().slice(0, MAX_TEXT_LENGTH);
 
-    // Защита от спама/DoS (минимум 100мс между запросами)
+    // Rate-limiting defense (minimum 100ms between calls)
     const now = Date.now();
     if (now - lastRequestTime < 100) {
-      sendResponse({ success: false, error: 'Слишком много запросов. Подождите секунду.' });
+      sendResponse({ success: false, error: 'Too many requests. Please wait a second.' });
       return false;
     }
     lastRequestTime = now;
 
     handleTranslation(safeText, safeTargetLang)
       .then((data) => sendResponse({ success: true, data }))
-      .catch(() => sendResponse({ success: false, error: 'Не удалось получить перевод. Проверьте интернет.' }));
+      .catch(() => sendResponse({ success: false, error: 'Could not fetch translation. Check internet connection.' }));
 
-    return true; // Держим канал открытым для асинхронного ответа
+    return true; // Keep message channel open for async response
   }
 });
 
@@ -88,7 +87,7 @@ async function handleTranslation(text, targetLang) {
   }
 
   if (!translatedText.trim()) {
-    throw new Error('Пустой ответ перевода');
+    throw new Error('Empty translation response');
   }
 
   const detectedLang = typeof data[2] === 'string' ? data[2].slice(0, 10) : 'auto';

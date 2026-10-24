@@ -5,7 +5,7 @@
   let lastRightClickedElement = null;
   let cleanupTimer = null;
 
-  // Кэш настроек в оперативной памяти (0ms задержка)
+  // Cached settings in RAM (0ms latency)
   const settings = {
     targetLang: 'uk',
     autoTranslate: false,
@@ -20,7 +20,7 @@
     close: `<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>`
   };
 
-  // Безопасная инициализация настроек
+  // Safe settings init
   if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
     chrome.storage.sync.get(settings, (items) => {
       if (items && !chrome.runtime?.lastError) {
@@ -37,7 +37,7 @@
     });
   }
 
-  // Защита от перевода конфиденциальных полей
+  // Mask sensitive fields
   function isSensitiveElement(el) {
     if (!el || typeof el.getAttribute !== 'function') return false;
     if (el.tagName === 'INPUT') {
@@ -91,14 +91,13 @@
     document.removeEventListener('keydown', onDocumentKeyDown);
   }
 
-  // Сохранение элемента по ПКМ с поддержкой Shadow DOM (VirusTotal)
+  // Right-click target tracker (Shadow DOM compatible)
   document.addEventListener('contextmenu', (event) => {
     const path = event.composedPath ? event.composedPath() : [event.target];
     if (path.some(isSensitiveElement)) {
       lastRightClickedElement = null;
       return;
     }
-    // Берем самый глубокий элемент внутри Shadow DOM
     lastRightClickedElement = path[0] || event.target;
     clearTimeout(cleanupTimer);
     cleanupTimer = setTimeout(() => {
@@ -152,7 +151,7 @@
     if (!el.dataset.quickpopOriginal) {
       el.dataset.quickpopOriginal = originalText;
     }
-    el.title = `Оригинал: ${el.dataset.quickpopOriginal}`;
+    el.title = `Original: ${el.dataset.quickpopOriginal}`;
 
     if ('value' in el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
       el.value = translatedText;
@@ -171,35 +170,30 @@
     }
   }
 
-  // Универсальный обработчик выделения текста (работает в обычном DOM и в Shadow DOM / Web Components)
+  // Universal selection handler
   document.addEventListener('mouseup', (event) => {
-    if (event.button === 2) return; // Игнорируем ПКМ
+    if (event.button === 2) return;
 
     if (rootContainer && rootContainer.contains(event.target)) {
       return;
     }
 
-    // Получаем выделенный текст
     const selection = window.getSelection();
     const text = selection ? selection.toString().trim() : '';
 
-    // Если текста нет, скрываем попап
     if (!text || text.length > 4000) {
       if (rootContainer) clearPopups();
       return;
     }
 
-    // Проверка на конфиденциальные поля через composedPath (пробивает Shadow DOM)
     const path = event.composedPath ? event.composedPath() : [event.target];
     if (path.some(isSensitiveElement)) {
       if (rootContainer) clearPopups();
       return;
     }
 
-    // ВЫЧИСЛЕНИЕ КООРДИНАТ ДЛЯ КНОПКИ
     let rect = null;
 
-    // 1. Стандартный DOM Range
     if (selection.rangeCount > 0) {
       try {
         const range = selection.getRangeAt(0);
@@ -210,7 +204,7 @@
       } catch (e) {}
     }
 
-    // 2. Поддержка Shadow DOM (VirusTotal, YouTube, Polymer/Lit)
+    // Shadow DOM support
     if (!rect && selection.getComposedRanges) {
       try {
         const shadowRoots = [];
@@ -233,7 +227,7 @@
       } catch (e) {}
     }
 
-    // 3. Абсолютно надежный резерв: если сайт спрятал координаты в Shadow Root, позиционируем по курсору мыши!
+    // Mouse coordinates fallback
     if (!rect) {
       rect = {
         left: event.clientX - 15,
@@ -258,7 +252,7 @@
 
     const btn = document.createElement('button');
     btn.className = 'quickpop-btn';
-    btn.title = 'Перевести';
+    btn.title = 'Translate';
     btn.innerHTML = ICONS.translate;
 
     const btnSize = 34;
@@ -301,7 +295,7 @@
 
     const closeBtn = document.createElement('button');
     closeBtn.className = 'quickpop-icon-btn close-btn';
-    closeBtn.title = 'Закрыть';
+    closeBtn.title = 'Close';
     closeBtn.innerHTML = ICONS.close;
     closeBtn.addEventListener('click', clearPopups);
 
@@ -314,7 +308,7 @@
 
     const loading = document.createElement('div');
     loading.className = 'quickpop-loading';
-    loading.innerHTML = `<div class="quickpop-spinner"></div><span>Переводим...</span>`;
+    loading.innerHTML = `<div class="quickpop-spinner"></div><span>Translating...</span>`;
     body.appendChild(loading);
 
     card.appendChild(header);
@@ -324,7 +318,7 @@
     if (rect) positionCard(rect);
 
     if (typeof chrome === 'undefined' || !chrome.runtime?.id) {
-      renderError(body, 'Пожалуйста, обновите страницу (F5)');
+      renderError(body, 'Please refresh the page (F5)');
       return;
     }
 
@@ -332,7 +326,7 @@
       { action: 'translate', text, targetLang },
       (response) => {
         if (chrome.runtime?.lastError || !response?.success) {
-          renderError(body, response?.error || 'Не удалось получить перевод');
+          renderError(body, response?.error || 'Could not fetch translation');
           return;
         }
 
@@ -359,13 +353,13 @@
 
       const speakBtn = document.createElement('button');
       speakBtn.className = 'quickpop-icon-btn speak-btn';
-      speakBtn.title = 'Озвучить';
+      speakBtn.title = 'Pronounce';
       speakBtn.innerHTML = ICONS.volume;
       speakBtn.addEventListener('click', () => speakText(originalText, detectedLang));
 
       const copyBtn = document.createElement('button');
       copyBtn.className = 'quickpop-icon-btn copy-btn';
-      copyBtn.title = 'Скопировать';
+      copyBtn.title = 'Copy';
       copyBtn.innerHTML = ICONS.copy;
       copyBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(translatedText).then(() => {
@@ -382,7 +376,7 @@
 
       const closeBtn = document.createElement('button');
       closeBtn.className = 'quickpop-icon-btn close-btn';
-      closeBtn.title = 'Закрыть';
+      closeBtn.title = 'Close';
       closeBtn.innerHTML = ICONS.close;
       closeBtn.addEventListener('click', clearPopups);
 

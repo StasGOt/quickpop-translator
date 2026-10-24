@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
 
     <main class="content">
       <div class="form-group">
-        <label for="targetLang">Язык перевода:</label>
+        <label for="targetLang">Target Language:</label>
         <select id="targetLang" class="select-input">
           <option value="uk">Українська (UK)</option>
           <option value="ru">Русский (RU)</option>
@@ -28,22 +28,22 @@
 
       <div class="form-group toggle-group">
         <label for="autoTranslate" class="toggle-label">
-          <span>Переводить сразу при выделении</span>
-          <small>Без клика на синюю кнопочку</small>
+          <span>Instant translation on selection</span>
+          <small>Open card immediately without clicking 🌐</small>
         </label>
         <input type="checkbox" id="autoTranslate" class="toggle-checkbox">
       </div>
 
       <div class="form-group toggle-group">
         <label for="replaceButtonText" class="toggle-label">
-          <span>Заменять текст внутри кнопки</span>
-          <small>По умолчанию выключено (только окно)</small>
+          <span>Replace text inside buttons</span>
+          <small>Disabled by default (popup card only)</small>
         </label>
         <input type="checkbox" id="replaceButtonText" class="toggle-checkbox">
       </div>
 
       <div class="test-box">
-        <span class="test-title">💡 Тестовая зона:</span>
+        <span class="test-title">💡 Playground:</span>
         <p class="test-text">Highlight this sentence to test how instant translation works!</p>
       </div>
     </main>
